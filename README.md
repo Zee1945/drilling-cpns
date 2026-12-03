@@ -39,3 +39,7 @@ Pengujian mengosongkan database `drilling_cpns_test`, bukan database utama.
 ## Lupa password lewat email
 
 Menu ini mati selama `MAIL_MAILER=log`. Untuk menyalakannya, isi `MAIL_MAILER=smtp`, data `MAIL_*` dari penyedia email, dan `APP_URL` di `.env`. Tautan di email memakai `APP_URL`. Tanpa email, admin bisa mereset password di menu Pengguna.
+
+## Deploy
+
+Langkah deploy ke server lewat GitHub Actions ada di [docs/DEPLOY.md](docs/DEPLOY.md).

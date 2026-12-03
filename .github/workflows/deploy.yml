@@ -1,0 +1,130 @@
+name: Uji dan deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Samakan dengan versi PHP di hPanel.
+  PHP_VERSION: '8.5'
+  NODE_VERSION: '24'
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Laptop memakai MySQL, Hostinger memakai MariaDB. Keduanya diuji.
+        database: ['mysql:8.0', 'mariadb:11.8']
+    services:
+      mysql:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: drilling_cpns_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 || mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: gd, zip, intl, mbstring, pdo_mysql, bcmath
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Pasang paket
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci --no-audit --no-fund
+      - name: Siapkan aplikasi
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Periksa gaya kode dan tipe
+        run: |
+          php vendor/bin/pint --test
+          npm run check
+      - name: Uji otomatis
+        run: php vendor/bin/pest
+      - name: Bangun tampilan
+        run: npm run build
+
+  deploy:
+    needs: uji
+    # Deploy hanya dari main, dan hanya setelah variabel DEPLOY_ENABLED diisi true.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: gd, zip, intl, mbstring, pdo_mysql, bcmath
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Bangun paket rilis
+        run: |
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-progress
+          npm ci --no-audit --no-fund
+          npm run build
+          tar -czf rilis.tar.gz app artisan bootstrap composer.json composer.lock config database deploy lang public resources routes vendor
+      - name: Siapkan SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Kirim dan pasang
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          WEB_PATH: ${{ vars.WEB_PATH }}
+          RELEASE: ${{ github.run_number }}-${{ github.run_attempt }}-${{ github.sha }}
+        run: |
+          [[ "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo 'DEPLOY_PATH belum diisi atau tidak sah.'; exit 1; }
+          [[ "$WEB_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]] || { echo 'WEB_PATH belum diisi atau tidak sah.'; exit 1; }
+          OPT=(-i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes)
+          ssh "${OPT[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/incoming'"
+          scp "${OPT[@]}" -P "$SSH_PORT" rilis.tar.gz "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/incoming/$RELEASE.tar.gz"
+          scp "${OPT[@]}" -P "$SSH_PORT" deploy/release.sh "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/incoming/$RELEASE.sh"
+          ssh "${OPT[@]}" -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "bash '$DEPLOY_PATH/incoming/$RELEASE.sh' '$DEPLOY_PATH' '$RELEASE' '$WEB_PATH'"
+      - name: Hapus file sementara di server
+        if: always()
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          RELEASE: ${{ github.run_number }}-${{ github.run_attempt }}-${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "rm -f '$DEPLOY_PATH/incoming/$RELEASE.sh' '$DEPLOY_PATH/incoming/$RELEASE.tar.gz'" || true
+      - name: Hapus kunci SSH
+        if: always()
+        run: rm -f ~/.ssh/id_deploy
