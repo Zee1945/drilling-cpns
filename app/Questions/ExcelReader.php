@@ -4,6 +4,7 @@ namespace App\Questions;
 
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Throwable;
 use ZipArchive;
 
@@ -126,6 +127,11 @@ class ExcelReader
             foreach ($cells as $cell) {
                 // Rumus tidak dihitung. Angka memakai bentuk yang terlihat, misalnya 25%.
                 $numeric = $cell->getDataType() === DataType::TYPE_NUMERIC;
+                if ($numeric && ($headers[$cell->getColumn()] ?? '') === 'tanggal_soal' && Date::isDateTime($cell)) {
+                    $values[$cell->getColumn()] = Date::excelToDateTimeObject($cell->getValue())->format('Y-m-d');
+
+                    continue;
+                }
                 $values[$cell->getColumn()] = trim($numeric ? $cell->getFormattedValue() : (string) $cell->getValue());
             }
             if ($headers === []) {

@@ -3,8 +3,9 @@ import { Link, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import RichText from '@/lib/RichText.vue';
+import { dayText } from '@/lib/practice';
 
-const props = defineProps<{ import: { id: number; filename: string }; rows: { line: number; code: string; topic: string; body: string; images: number; errors: string[] }[] }>();
+const props = defineProps<{ import: { id: number; filename: string }; rows: { line: number; code: string; topic: string; date: string; body: string; images: number; errors: string[] }[] }>();
 const form = useForm<{ file?: string }>({});
 const bad = computed(() => props.rows.filter((r) => r.errors.length).length);
 </script>
@@ -21,7 +22,7 @@ const bad = computed(() => props.rows.filter((r) => r.errors.length).length);
         </div>
         <section class="card">
             <div v-for="r in rows" :key="r.line" class="border-b border-line py-3 last:border-0">
-                <p class="text-sm text-muted">Baris {{ r.line }} · <b>{{ r.code || 'tanpa kode' }}</b> · {{ r.topic }}<template v-if="r.images"> · {{ r.images }} gambar</template></p>
+                <p class="text-sm text-muted">Baris {{ r.line }} · <b>{{ r.code || 'tanpa kode' }}</b> · {{ r.topic }}<template v-if="!r.errors.length"> · {{ dayText(r.date) }}</template><template v-if="r.images"> · {{ r.images }} gambar</template></p>
                 <RichText :text="r.body" />
                 <ul v-if="r.errors.length" class="mt-1 list-disc pl-5 text-bad"><li v-for="e in r.errors" :key="e">{{ e }}</li></ul>
             </div>

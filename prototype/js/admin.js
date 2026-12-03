@@ -5,6 +5,7 @@ function validateQuestion(q, codes = new Set(db.questions.map(x => x.code))) {
   const e = [];
   if (!q.code) e.push('Kode wajib diisi.'); else if (codes.has(q.code)) e.push(`Kode ${q.code} sudah ada.`);
   if (!topicOf(q.topic)) { e.push('Sub-materi tidak dikenal.'); return e; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(q.date || '')) e.push('Tanggal soal wajib diisi.');
   if (!q.text) e.push('Soal wajib diisi.');
   if (q.options.length !== 5 || q.options.some(o => !o.text && !o.img && !o.fig)) e.push('Lima pilihan harus terisi teks atau gambar.');
   const sc = q.options.map(o => o.score);
@@ -23,12 +24,7 @@ P['admin-soal'] = () => {
   $$('[data-tab]').forEach(b => b.onclick = () => { bankTab = b.dataset.tab; P['admin-soal'](); });
   ({ daftar: bankList, form: bankForm, excel: bankExcel, seeder: bankSeeder })[bankTab]();
 };
-function bankList() {
-  const list = db.questions.filter(q => !bankF || q.topic === bankF);
-  $('#tab').innerHTML = `<div class="card"><div class="row"><select id="bf" aria-label="Sub-materi"><option value="">Semua sub-materi</option>${TOPICS.map(t => `<option value="${t.id}" ${bankF === t.id ? 'selected' : ''}>${t.subject} · ${t.name}</option>`).join('')}</select></div><div class="tw"><table><tr><th>Kode</th><th>Sub-materi</th><th>Soal</th><th>Kesulitan</th><th></th></tr>${list.map(q => `<tr><td>${esc(q.code)}</td><td>${topicOf(q.topic).name}</td><td>${esc(q.text)}</td><td>${q.level}</td><td><button data-v="${esc(q.id)}">Lihat</button></td></tr>`).join('')}</table></div></div>`;
-  $('#bf').onchange = e => { bankF = e.target.value; bankList(); };
-  $$('[data-v]').forEach(b => b.onclick = () => { const q = db.questions.find(x => x.id === b.dataset.v); dialog(q.code, `<p>${esc(q.text)}</p>${review({ q, a: null, score: 0 })}`); });
-}
+/* bankList ada di dates.js */
 /* Kolom gambar: pilih file, seret, atau tempel (Ctrl+V). */
 function imgField(key, label) { return `<div class="drop" data-img="${key}" tabindex="0" aria-label="${label}. Tempel gambar di sini dengan Ctrl+V"><b>${label}</b> <span class="help">pilih, seret, atau klik di sini lalu Ctrl+V</span><input type="file" accept="image/png,image/jpeg,image/webp" aria-label="${label}"><div class="pv"></div><label class="f" style="margin:8px 0 0"><span>Deskripsi gambar</span><input data-alt="${key}"></label></div>`; }
 function bindImages(store, changed) {
@@ -47,13 +43,13 @@ function bindImages(store, changed) {
 }
 function bankForm() {
   const img = {};
-  $('#tab').innerHTML = `<div class="grid g2"><form class="card" id="qf"><div id="er" role="alert"></div><label class="f"><span>Kode unik</span><input name="code"></label><label class="f"><span>Sub-materi</span><select name="topic">${TOPICS.map(t => `<option value="${t.id}">${t.subject} · ${t.name}</option>`).join('')}</select></label><label class="f"><span>Kesulitan</span><select name="level"><option>mudah</option><option selected>sedang</option><option>sulit</option></select></label><label class="f"><span>Soal</span><textarea name="text" rows="3"></textarea></label>${imgField('q', 'Gambar soal (boleh kosong)')}
+  $('#tab').innerHTML = `<div class="grid g2"><form class="card" id="qf"><div id="er" role="alert"></div><label class="f"><span>Kode unik</span><input name="code"></label><label class="f"><span>Sub-materi</span><select name="topic">${TOPICS.map(t => `<option value="${t.id}">${t.subject} · ${t.name}</option>`).join('')}</select></label><label class="f"><span>Kesulitan</span><select name="level"><option>mudah</option><option selected>sedang</option><option>sulit</option></select></label><label class="f"><span>Tanggal soal</span><input type="date" name="date" value="${today()}" required></label><label class="f"><span>Soal</span><textarea name="text" rows="3"></textarea></label>${imgField('q', 'Gambar soal (boleh kosong)')}
   <h3 id="oh"></h3>${[...L].map((c, i) => `<div class="row" style="margin-bottom:8px"><b>${c}</b><input data-ot="${i}" aria-label="Pilihan ${c}" style="flex:1;min-width:120px;width:auto"><span class="sc${i}"></span></div><details><summary>Gambar pilihan ${c}</summary><div>${imgField('o' + i, 'Gambar pilihan ' + c)}</div></details>`).join('')}
   <label class="f" style="margin-top:14px"><span>Pembahasan</span><textarea name="why" rows="3"></textarea></label>${imgField('w', 'Gambar pembahasan (boleh kosong)')}<label class="f"><span>Sumber</span><input name="source"></label><button class="pri">Simpan soal</button></form><div class="card" style="align-self:start"><h2>Pratinjau</h2><div id="pv"></div></div></div>`;
   const f = $('#qf'), tkp = () => subjOf(f.topic.value) === 'TKP';
   const scores = () => { $('#oh').textContent = tkp() ? 'Pilihan dan skor (1–5, tidak boleh kembar)' : 'Pilihan (pilih satu kunci)'; [...L].forEach((c, i) => { $('.sc' + i).innerHTML = tkp() ? `<select data-s="${i}" aria-label="Skor ${c}">${[1, 2, 3, 4, 5].map(n => `<option ${n === 5 - i ? 'selected' : ''}>${n}</option>`).join('')}</select>` : `<label class="row"><input type="radio" name="key" value="${i}">Kunci</label>`; }); };
   const alt = k => $(`[data-alt="${k}"]`).value.trim();
-  const read = () => ({ id: uid(), code: f.code.value.trim(), topic: f.topic.value, level: f.level.value, text: f.text.value.trim(), why: f.why.value.trim(), source: f.source.value.trim(), fig: '', img: img.q || '', alt: img.q ? alt('q') : '', whyImg: img.w || '', whyAlt: img.w ? alt('w') : '', options: [...L].map((c, i) => ({ text: $(`[data-ot="${i}"]`).value.trim(), fig: '', img: img['o' + i] || '', alt: img['o' + i] ? alt('o' + i) : '', score: tkp() ? +$(`[data-s="${i}"]`).value : $(`[name=key][value="${i}"]`).checked ? 5 : 0 })) });
+  const read = () => ({ id: uid(), code: f.code.value.trim(), topic: f.topic.value, level: f.level.value, date: f.date.value, text: f.text.value.trim(), why: f.why.value.trim(), source: f.source.value.trim(), fig: '', img: img.q || '', alt: img.q ? alt('q') : '', whyImg: img.w || '', whyAlt: img.w ? alt('w') : '', options: [...L].map((c, i) => ({ text: $(`[data-ot="${i}"]`).value.trim(), fig: '', img: img['o' + i] || '', alt: img['o' + i] ? alt('o' + i) : '', score: tkp() ? +$(`[data-s="${i}"]`).value : $(`[name=key][value="${i}"]`).checked ? 5 : 0 })) });
   const pv = () => { const q = read(); $('#pv').innerHTML = q.text || q.img ? `<p class="qtext">${esc(q.text)}</p>${review({ q, a: null, score: 0 })}` : '<p class="help">Isi form untuk melihat soal.</p>'; };
   scores(); pv(); bindImages(img, pv); f.topic.addEventListener('change', scores); f.addEventListener('input', pv); f.addEventListener('change', pv);
   f.onsubmit = e => {
@@ -64,15 +60,15 @@ function bankForm() {
   };
 }
 function bankExcel() {
-  const cols = ['kode', 'sub_materi', 'kesulitan', 'soal', 'gambar_soal', 'deskripsi_soal', ...[...'abcde'].flatMap(c => ['opsi_' + c, 'gambar_' + c, 'deskripsi_' + c]), 'kunci', ...[...'abcde'].map(c => 'skor_' + c), 'pembahasan', 'gambar_pembahasan', 'deskripsi_pembahasan', 'sumber'];
-  $('#tab').innerHTML = `<div class="note">Di prototipe, isi file belum dibaca. Tombol contoh menunjukkan cara kerja pratinjau dan pemeriksaan.</div><div class="card"><ol><li><button id="tpl">${icon('down')}Unduh template (CSV)</button></li><li style="margin:12px 0"><label>Pilih .xlsx, atau .zip jika ada gambar <input type="file" id="xf" accept=".xlsx,.zip"></label></li><li>Periksa pratinjau, lalu simpan.</li></ol><div class="row"><button data-x="ok">Contoh file benar</button><button data-x="bad">Contoh file salah</button></div><div id="xp" style="margin-top:16px" role="status"></div></div>`;
+  const cols = ['kode', 'sub_materi', 'kesulitan', 'tanggal_soal', 'soal', 'gambar_soal', 'deskripsi_soal', ...[...'abcde'].flatMap(c => ['opsi_' + c, 'gambar_' + c, 'deskripsi_' + c]), 'kunci', ...[...'abcde'].map(c => 'skor_' + c), 'pembahasan', 'gambar_pembahasan', 'deskripsi_pembahasan', 'sumber'];
+  $('#tab').innerHTML = `<div class="note">Di prototipe, isi file belum dibaca. Tombol contoh menunjukkan cara kerja pratinjau dan pemeriksaan.</div><div class="card"><ol><li><button id="tpl">${icon('down')}Unduh template (CSV)</button></li><li style="margin:12px 0"><label>Pilih .xlsx, atau .zip jika ada gambar <input type="file" id="xf" accept=".xlsx,.zip"></label></li><li>Periksa pratinjau, lalu simpan.</li></ol><p class="help">Kolom <code>tanggal_soal</code> boleh kosong. Jika kosong, dipakai tanggal hari ini.</p><div class="row"><button data-x="ok">Contoh file benar</button><button data-x="bad">Contoh file salah</button></div><div id="xp" style="margin-top:16px" role="status"></div></div>`;
   $('#tpl').onclick = () => download('template-soal.csv', cols.join(',') + '\n', 'text/csv');
   $('#xf').onchange = e => { const x = e.target.files[0]; if (!x) return; const ok = /\.(xlsx|zip)$/i.test(x.name) && x.size <= 50 * 1024 * 1024; $('#xp').innerHTML = ok ? `<div class="note">File <b>${esc(x.name)}</b> dipilih, tetapi belum dibaca di prototipe.</div>` : '<div class="err">Pakai .xlsx atau .zip, maksimal 50 MB.</div>'; };
   $$('[data-x]').forEach(b => b.onclick = () => {
-    const n = uid().slice(-5).toUpperCase(), rows = [['hit', '12,5% × 160 = …', ['20', '16', '18', '22', '24'], '1/8 × 160 = 20.', 'mudah'], ['der', '4, 9, 16, 25, …', ['36', '30', '34', '35', '49'], 'Bilangan kuadrat berurutan.', 'mudah']].map((r, i) => ({ ...buildQuestion(r, 900 + i), id: uid() + i, code: `XLS-${n}-${i + 1}`, source: 'Contoh Excel' }));
+    const n = uid().slice(-5).toUpperCase(), rows = [['hit', '12,5% × 160 = …', ['20', '16', '18', '22', '24'], '1/8 × 160 = 20.', 'mudah'], ['der', '4, 9, 16, 25, …', ['36', '30', '34', '35', '49'], 'Bilangan kuadrat berurutan.', 'mudah']].map((r, i) => ({ ...buildQuestion(r, 900 + i), id: uid() + i, code: `XLS-${n}-${i + 1}`, source: 'Contoh Excel', date: today() }));
     if (b.dataset.x === 'bad') { rows[1].why = ''; rows[1].options.forEach(o => { o.score = 0; }); }
     const codes = new Set(db.questions.map(q => q.code)), res = rows.map(q => { const e = validateQuestion(q, codes); codes.add(q.code); return e; }), bad = res.some(e => e.length);
-    $('#xp').innerHTML = `<div class="tw"><table><tr><th>Baris</th><th>Kode</th><th>Soal</th><th>Hasil</th></tr>${rows.map((q, i) => `<tr><td>${i + 2}</td><td>${q.code}</td><td>${esc(q.text)}</td><td>${res[i].length ? esc(res[i].join(' ')) : tag('Benar', 'ok')}</td></tr>`).join('')}</table></div>${bad ? '<div class="err" style="margin-top:12px">Ada baris yang salah. Tidak ada soal yang disimpan.</div>' : '<button class="pri" id="xs" style="margin-top:12px">Simpan 2 soal</button>'}`;
+    $('#xp').innerHTML = `<div class="tw"><table><tr><th>Baris</th><th>Kode</th><th>Tanggal soal</th><th>Soal</th><th>Hasil</th></tr>${rows.map((q, i) => `<tr><td>${i + 2}</td><td>${q.code}</td><td>${dayText(q.date)}</td><td>${esc(q.text)}</td><td>${res[i].length ? esc(res[i].join(' ')) : tag('Benar', 'ok')}</td></tr>`).join('')}</table></div>${bad ? '<div class="err" style="margin-top:12px">Ada baris yang salah. Tidak ada soal yang disimpan.</div>' : '<button class="pri" id="xs" style="margin-top:12px">Simpan 2 soal</button>'}`;
     if (!bad) $('#xs').onclick = () => { db.questions.push(...rows); save(); toast('2 soal disimpan'); bankTab = 'daftar'; bankF = ''; P['admin-soal'](); };
   });
 }
@@ -81,7 +77,7 @@ function bankSeeder(msg = '') {
   $('#run').onclick = () => {
     const todo = SEED_BATCHES.filter(b => !db.batches.find(x => x.name === b.name).done); let n = 0, er = '';
     for (const b of todo) {
-      const rows = b.rows.map((r, i) => ({ ...buildQuestion(r, 800 + i), id: b.name + i, code: `SEED-${b.name.slice(0, 14)}-${i + 1}` })), errs = rows.flatMap(q => validateQuestion(q));
+      const rows = b.rows.map((r, i) => ({ ...buildQuestion(r, 800 + i), id: b.name + i, code: `SEED-${b.name.slice(0, 14)}-${i + 1}`, date: today() })), errs = rows.flatMap(q => validateQuestion(q));
       if (errs.length) { er = errs.join(' '); break; } // paket gagal: tidak ada soal dan tidak tercatat
       db.questions.push(...rows); Object.assign(db.batches.find(x => x.name === b.name), { done: true, at: Date.now() }); n += rows.length;
     }

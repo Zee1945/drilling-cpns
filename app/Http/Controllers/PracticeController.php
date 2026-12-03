@@ -9,6 +9,7 @@ use App\Models\SessionQuestion;
 use App\Models\Subject;
 use App\Models\Topic;
 use App\Practice\AnswerSaver;
+use App\Practice\DateRule;
 use App\Practice\QuestionPool;
 use App\Practice\Review;
 use App\Practice\SessionStarter;
@@ -33,7 +34,7 @@ class PracticeController extends Controller
         return Inertia::render('Practice/Start', [
             'unfinished' => PracticeSession::unfinished($request->user()),
             'subjects' => Subject::with('topics')->orderBy('position')->get()->map(fn (Subject $s) => [
-                ...$s->only(['code', 'name', 'target_seconds']), 'topics' => $s->topics->map->only(['slug', 'group', 'name']),
+                ...$s->only(['code', 'name', 'target_seconds']), 'dates' => DateRule::text($s), 'topics' => $s->topics->map->only(['slug', 'group', 'name']),
             ]),
             'counts' => (object) QuestionPool::counts($request->user(), Topic::all()),
             'simulation' => Simulation::status(),

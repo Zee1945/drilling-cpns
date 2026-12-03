@@ -72,7 +72,10 @@ class SeedQuestions extends Command
             throw new RuntimeException('soal.json harus berisi daftar soal.');
         }
 
-        return array_map(fn (array $row) => QuestionDraft::fromRow($row, function (string $image) use ($folder) {
+        // Soal tanpa tanggal memakai tanggal di nama folder, supaya soal:fresh tidak membuat soal lama terlihat baru.
+        $date = preg_match('/\A(\d{4})_(\d{2})_(\d{2})_/', basename($folder), $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]) ? "$m[1]-$m[2]-$m[3]" : '';
+
+        return array_map(fn (array $row) => QuestionDraft::fromRow(($row['tanggal_soal'] ?? '') === '' ? ['tanggal_soal' => $date] + $row : $row, function (string $image) use ($folder) {
             $file = "$folder/images/$image";
 
             return basename($image) === $image && is_file($file) ? $file : null;

@@ -27,6 +27,7 @@ class QuestionDraft
         public string $source,
         public array $images = [],
         public array $problems = [],
+        public string $date = '', // kosong berarti hari ini, atau tanggal lama saat soal diubah
     ) {}
 
     /**
@@ -41,7 +42,7 @@ class QuestionDraft
             array_push($options, "opsi_$l", "gambar_$l", "deskripsi_$l");
         }
 
-        return ['kode', 'sub_materi', 'kesulitan', 'soal', 'gambar_soal', 'deskripsi_soal', ...$options, 'kunci',
+        return ['kode', 'sub_materi', 'kesulitan', 'tanggal_soal', 'soal', 'gambar_soal', 'deskripsi_soal', ...$options, 'kunci',
             ...array_map(fn ($l) => "skor_$l", Question::LABELS), 'pembahasan', 'gambar_pembahasan', 'deskripsi_pembahasan', 'sumber'];
     }
 
@@ -86,6 +87,13 @@ class QuestionDraft
         }
 
         return new self($text('kode'), $text('sub_materi'), strtolower($text('kesulitan')), $text('soal'), $options,
-            strtolower($text('kunci')), $text('pembahasan'), $text('sumber'), $images, $problems);
+            strtolower($text('kunci')), $text('pembahasan'), $text('sumber'), $images, $problems, self::isoDate($text('tanggal_soal')));
+    }
+
+    /** Terima 2026-12-31 dan 31/12/2026. Bentuk lain dibiarkan supaya ditolak saat diperiksa. */
+    private static function isoDate(string $value): string
+    {
+        return preg_match('#\A(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})\z#', $value, $m)
+            ? sprintf('%s-%02d-%02d', $m[3], $m[2], $m[1]) : $value;
     }
 }

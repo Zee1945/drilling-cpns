@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ImportLog;
 use App\Models\QuestionSeedBatch;
+use App\Practice\DateRule;
 use App\Questions\ExcelReader;
 use App\Questions\ExcelTemplate;
 use App\Questions\QuestionDraft;
@@ -74,7 +75,7 @@ class ImportController extends Controller
         return Inertia::render('Admin/ImportPreview', [
             'import' => $import->only(['id', 'filename']),
             'rows' => array_map(fn ($draft, $i) => [
-                'line' => $lines[$i], 'code' => $draft->code, 'topic' => $draft->topic, 'body' => $draft->body,
+                'line' => $lines[$i], 'code' => $draft->code, 'topic' => $draft->topic, 'date' => $draft->date ?: DateRule::today(), 'body' => $draft->body,
                 'images' => count($draft->images), 'errors' => array_values($errors[$i] ?? []),
             ], array_values($drafts), array_keys($lines)),
         ]);

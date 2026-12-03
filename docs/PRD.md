@@ -103,7 +103,7 @@ Semua cara memakai pemeriksaan yang sama: ada sub-materi, tepat 5 pilihan, satu 
 3. Lihat pratinjau dan daftar error per baris.
 4. Simpan. Jika ada satu baris salah, tidak ada baris yang masuk.
 
-Kolom: `kode, sub_materi, kesulitan, soal, gambar_soal, deskripsi_soal, opsi_a..opsi_e, gambar_a..gambar_e, kunci, skor_a..skor_e, pembahasan, gambar_pembahasan, sumber`. Kode yang sudah ada ditolak.
+Kolom: `kode, sub_materi, kesulitan, tanggal_soal, soal, gambar_soal, deskripsi_soal, opsi_a..opsi_e, gambar_a..gambar_e, kunci, skor_a..skor_e, pembahasan, gambar_pembahasan, sumber`. Kode yang sudah ada ditolak.
 
 **C. Seeder:** satu paket soal adalah satu folder.
 
@@ -118,6 +118,13 @@ Perintah `php artisan soal:seed`:
 2. Melewati paket yang sudah tercatat di tabel `question_seed_batches`.
 3. Menyimpan soal dan catatan paket dalam satu transaksi. Jika gagal, keduanya dibatalkan.
 4. Memberi peringatan jika isi paket lama berubah. Paket lama tidak dijalankan ulang; perubahan dibuat sebagai paket baru.
+
+### 4.6a Tanggal soal
+
+- Admin mengatur tanggal soal untuk TWK, TIU, dan TKP secara terpisah: semua tanggal, 1/3/6/12 bulan terakhir, sejak tanggal, atau rentang tanggal.
+- Berlaku untuk latihan (acak dan belum pernah dikerjakan) dan simulasi baru. Soal lama tidak dipakai sebagai pengganti jika kurang.
+- Tidak berlaku untuk riwayat, latihan berjalan, soal salah, ditandai, ulangan, dan contoh materi.
+- Tanggal soal kosong: form dan Excel memakai hari ini (WIB), paket soal memakai tanggal di nama foldernya.
 
 ### 4.7 Soal bergambar (P0)
 

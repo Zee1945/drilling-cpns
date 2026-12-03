@@ -93,7 +93,7 @@ function simulationQuestions(all) { // dibagi rata per sub-materi; soal contoh d
   const out = [];
   for (const s of Object.keys(SUBJECTS)) {
     const ts = TOPICS.filter(t => t.subject === s), n = SUBJECTS[s].n;
-    for (let k = 0; k < n; k++) { const t = ts[k % ts.length], pool = all.filter(q => q.topic === t.id); out.push(pool[Math.floor(k / ts.length) % pool.length]); }
+    for (let k = 0; k < n; k++) { const t = ts[k % ts.length], own = all.filter(q => q.topic === t.id), pool = own.length ? own : all.filter(q => subjOf(q.topic) === s); out.push(pool[Math.floor(k / ts.length) % pool.length]); }
   }
   return out;
 }
@@ -114,6 +114,7 @@ function currentBySubject(cur, s) {
 const wrongIds = () => new Set([...latestResult()].filter(([, i]) => i.score < 5).map(([id]) => id));
 function pickPool(o) {
   let p = db.questions.filter(q => o.topics.includes(q.topic));
+  if (['acak', 'baru'].includes(o.source)) p = p.filter(inUse); // soal salah dan ditandai tidak dibatasi tanggal
   if (o.level !== 'campur') p = p.filter(q => q.level === o.level);
   const seen = latestResult();
   if (o.source === 'baru') p = p.filter(q => !seen.has(q.id));
@@ -153,7 +154,7 @@ function download(name, text, type) { const a = document.createElement('a'); a.h
 const head = (t, p, right = '') => `<div class="head screen"><div><h1>${esc(t)}</h1><p>${esc(p)}</p></div><div class="row">${right}</div></div>`;
 function shell(body, active) {
   const u = me(), nav = [['dashboard', 'home', 'Dashboard'], ['latihan', 'play', 'Latihan'], ['salah', 'x', 'Bank soal salah'], ['materi', 'book', 'Materi'], ['riwayat', 'clock', 'Riwayat']];
-  const adm = [['admin-soal', 'list', 'Bank soal'], ['admin-materi', 'book', 'Kelola materi'], ['admin-pengguna', 'users', 'Pengguna']];
+  const adm = [['admin-soal', 'list', 'Bank soal'], ['admin-tanggal', 'cal', 'Tanggal soal'], ['admin-materi', 'book', 'Kelola materi'], ['admin-pengguna', 'users', 'Pengguna']];
   const link = ([id, ic, n]) => `<a href="#/${id}" ${active === id ? 'aria-current="page"' : ''}>${icon(ic)}${n}</a>`;
   $('#app').innerHTML = `<div class="shell"><div class="top"><span class="brand">Drilling CPNS</span><button id="menu" aria-expanded="false">${icon('menu')}Menu</button></div>
   <nav class="side" id="side" aria-label="Menu utama"><div class="brand">Drilling CPNS</div>${nav.map(link).join('')}${u.role === 'admin' ? '<small>Admin</small>' + adm.map(link).join('') : ''}

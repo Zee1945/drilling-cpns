@@ -31,6 +31,7 @@ class ExcelTemplate
         $help->fromArray(array_map(fn ($x) => [$x], [
             'Isi soal di lembar Soal. Satu baris untuk satu soal.',
             'Kesulitan: mudah, sedang, atau sulit.',
+            'Tanggal soal: misalnya 2026-12-31 atau 31/12/2026. Boleh kosong, nanti memakai tanggal hari ini.',
             'TWK dan TIU: isi kunci dengan A sampai E. Kosongkan skor.',
             'TKP: isi skor_a sampai skor_e dengan 1 sampai 5, tidak boleh kembar. Kosongkan kunci.',
             'Gambar: tulis nama file, misalnya deret1.png, lalu isi deskripsinya.',

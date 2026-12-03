@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\DateRuleController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\QuestionController;
@@ -76,12 +77,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/soal/baru', [QuestionController::class, 'create'])->name('questions.create');
             Route::post('/soal', [QuestionController::class, 'store'])->name('questions.store');
             Route::get('/soal/{question}/ubah', [QuestionController::class, 'edit'])->name('questions.edit')->whereNumber('question');
+            Route::patch('/soal/tanggal', [QuestionController::class, 'dates'])->name('questions.dates');
             Route::put('/soal/{question}', [QuestionController::class, 'update'])->name('questions.update')->whereNumber('question');
             Route::patch('/soal/{question}/status', [QuestionController::class, 'toggle'])->name('questions.toggle')->whereNumber('question');
 
             Route::get('/materi', [AdminLessonController::class, 'index'])->name('lessons.index');
             Route::get('/materi/{topic:slug}', [AdminLessonController::class, 'edit'])->name('lessons.edit');
             Route::put('/materi/{topic:slug}', [AdminLessonController::class, 'update'])->name('lessons.update');
+            Route::get('/tanggal-soal', [DateRuleController::class, 'edit'])->name('dates.edit');
+            Route::put('/tanggal-soal', [DateRuleController::class, 'update'])->name('dates.update');
             Route::get('/simulasi', [SimulationController::class, 'edit'])->name('simulation.edit');
             Route::put('/simulasi', [SimulationController::class, 'update'])->name('simulation.update');
             Route::delete('/simulasi', [SimulationController::class, 'reset'])->name('simulation.reset');

@@ -9,6 +9,9 @@ export interface Change { position: number; answer: string | null; flagged: bool
 
 export const toChange = (i: Item): Change => ({ position: i.position, answer: i.answer, flagged: i.flagged, ms: Math.round(i.ms), at: i.at });
 
+/** "2026-12-03" → "3 Des 2026" */
+export const dayText = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('id-ID', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+
 /** 546 → "9:06" */
 export function clock(seconds: number): string {
     const s = Math.max(0, Math.floor(seconds));

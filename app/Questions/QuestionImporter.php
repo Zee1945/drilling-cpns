@@ -128,6 +128,9 @@ class QuestionImporter
         if (! in_array($d->difficulty, Question::DIFFICULTIES, true)) {
             $e['difficulty'] = 'Kesulitan harus mudah, sedang, atau sulit.';
         }
+        if ($d->date !== '' && ! (preg_match('/\A(20\d\d)-(\d\d)-(\d\d)\z/', $d->date, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]))) {
+            $e['date'] = 'Tanggal soal tidak benar. Contoh: 2026-12-31.';
+        }
         foreach (['body' => 'Soal', 'explanation' => 'Pembahasan'] as $field => $name) {
             if ($d->$field === '') {
                 $e[$field] = "$name wajib diisi.";
@@ -183,6 +186,7 @@ class QuestionImporter
         $question->fill([
             'code' => $d->code, 'topic_id' => $topic->id, 'difficulty' => $d->difficulty,
             'body' => $d->body, 'explanation' => $d->explanation, 'source' => $d->source === '' ? null : $d->source,
+            ...($d->date === '' ? [] : ['question_date' => $d->date]),
         ])->save();
 
         foreach (Question::LABELS as $l) {

@@ -15,6 +15,9 @@ class QuestionPool
 {
     public const SOURCES = ['acak', 'baru', 'masih', 'salah', 'tanda'];
 
+    /** Sumber yang mengikuti tanggal soal. Soal salah dan ditandai tetap bisa dilatih. */
+    private const DATED = ['acak', 'baru'];
+
     /**
      * @param  list<int>  $topicIds
      * @return Builder<Question>
@@ -22,6 +25,7 @@ class QuestionPool
     public static function query(User $user, array $topicIds, string $source, string $difficulty): Builder
     {
         return Question::query()->where('is_active', true)->whereIn('topic_id', $topicIds)
+            ->when(in_array($source, self::DATED, true), fn ($q) => $q->inDate())
             ->when($difficulty !== 'campur', fn ($q) => $q->where('difficulty', $difficulty))
             ->when($source === 'baru', fn ($q) => $q->whereNotIn('id', self::worked($user)))
             ->when($source === 'masih', fn ($q) => $q->whereIn('id', Progress::mistakes($user)->where('l.score', '<', config('cpns.max_points_per_question'))->select('l.question_id')))

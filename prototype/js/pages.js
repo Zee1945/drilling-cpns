@@ -79,19 +79,20 @@ P.latihan = tid => {
   W = { step: t ? 3 : 1, sub: t ? t.subject : '', topics: t ? [t.id] : [], n: 10, source: 'acak', level: 'campur', timer: 'down', basis: 'resmi', min: '', feedback: 'end' }; wizard();
 };
 function wizard() {
+  const simEmpty = Object.keys(SUBJECTS).filter(s => !db.questions.some(q => subjOf(q.topic) === s && inUse(q)));
   const names = ['Pilih tes', 'Pilih sub-materi', 'Atur latihan'];
   let b = `<div class="steps">${names.map((n, i) => `<span ${W.step === i + 1 ? 'aria-current="step"' : ''}>${i + 1}. ${n}</span>`).join('')}</div>`;
-  if (W.step === 1) b += `<div class="grid g3">${Object.entries(SUBJECTS).map(([k, s]) => `<button class="card" data-sub="${k}" style="display:block;text-align:left;border-top:4px solid ${colorOf(k)}"><h2>${k}</h2><p>${s.name}</p><span class="help">${TOPICS.filter(t => t.subject === k).length} sub-materi · ${db.questions.filter(q => subjOf(q.topic) === k).length} soal</span></button>`).join('')}</div>
-  <div class="card row"><div style="flex:1;min-width:220px"><h2 style="margin:0">Simulasi penuh</h2><span class="help">110 soal, 100 menit, pembahasan di akhir. Di prototipe ini soal contoh diulang karena baru ada ${db.questions.length} soal.</span></div><button class="pri" id="sim">Mulai simulasi</button></div>`;
+  if (W.step === 1) b += `<div class="grid g3">${Object.entries(SUBJECTS).map(([k, s]) => `<button class="card" data-sub="${k}" style="display:block;text-align:left;border-top:4px solid ${colorOf(k)}"><h2>${k}</h2><p>${s.name}</p><span class="help">${TOPICS.filter(t => t.subject === k).length} sub-materi · ${db.questions.filter(q => subjOf(q.topic) === k && inUse(q)).length} soal</span><p class="help" style="margin:8px 0 0">${ruleText(db.dateRules[k])}</p></button>`).join('')}</div>
+  <div class="card row"><div style="flex:1;min-width:220px"><h2 style="margin:0">Simulasi penuh</h2><span class="help">110 soal, 100 menit, pembahasan di akhir. Di prototipe ini soal contoh diulang karena soalnya sedikit.${simEmpty.length ? ` <b>Belum bisa dimulai: tidak ada soal ${simEmpty.join(' dan ')} pada tanggal yang dipilih admin.</b>` : ''}</span></div><button class="pri" id="sim" ${simEmpty.length ? 'disabled' : ''}>Mulai simulasi</button></div>`;
   if (W.step === 2) {
     const ts = TOPICS.filter(t => t.subject === W.sub), gs = [...new Set(ts.map(t => t.group))];
-    b += `<div class="card">${gs.map(g => `${g ? `<h3>${g}</h3>` : ''}<div class="grid g2">${ts.filter(t => t.group === g).map(t => `<label class="choice"><input type="checkbox" value="${t.id}" ${W.topics.includes(t.id) ? 'checked' : ''}><span>${t.name}<small>${db.questions.filter(q => q.topic === t.id).length} soal</small></span></label>`).join('')}</div>`).join('')}<div class="row"><button id="back">Kembali</button><button id="all">Pilih semua</button><button class="pri" id="next" ${W.topics.length ? '' : 'disabled'}>Lanjut</button></div></div>`;
+    b += `<div class="card">${gs.map(g => `${g ? `<h3>${g}</h3>` : ''}<div class="grid g2">${ts.filter(t => t.group === g).map(t => `<label class="choice"><input type="checkbox" value="${t.id}" ${W.topics.includes(t.id) ? 'checked' : ''}><span>${t.name}<small>${db.questions.filter(q => q.topic === t.id && inUse(q)).length} soal</small></span></label>`).join('')}</div>`).join('')}<div class="row"><button id="back">Kembali</button><button id="all">Pilih semua</button><button class="pri" id="next" ${W.topics.length ? '' : 'disabled'}>Lanjut</button></div></div>`;
   }
   if (W.step === 3) {
     const rad = (n, list) => `<div class="grid g2">${list.map(o => `<label class="choice"><input type="radio" name="${n}" value="${o[0]}" ${W[n] === o[0] ? 'checked' : ''}><span>${o[1]}<small>${o[2] || ''}</small></span></label>`).join('')}</div>`;
     b += `<div class="card"><p><b>${W.topics.map(i => topicOf(i).name).join(', ')}</b></p>
     <h3>Jumlah soal</h3><div class="row">${[5, 10, 20, 30].map(n => `<button data-n="${n}" aria-pressed="${W.n === n}" class="${W.n === n ? 'pri' : ''}">${n}</button>`).join('')}<label class="row">Angka sendiri <input id="n" type="number" min="1" max="110" value="${W.n}" style="width:90px"></label></div>
-    <h3>Sumber soal</h3>${rad('source', [['acak', 'Acak'], ['baru', 'Belum pernah dikerjakan'], ['salah', 'Pernah salah', 'Termasuk TKP dengan skor di bawah 5'], ['tanda', 'Ditandai']])}
+    <h3>Sumber soal</h3>${rad('source', [['acak', 'Acak'], ['baru', 'Belum pernah dikerjakan'], ['salah', 'Pernah salah', 'Termasuk TKP dengan skor di bawah 5. Tidak dibatasi tanggal'], ['tanda', 'Ditandai', 'Tidak dibatasi tanggal']])}
     <h3>Kesulitan</h3>${rad('level', [['campur', 'Campur'], ['mudah', 'Mudah'], ['sedang', 'Sedang'], ['sulit', 'Sulit']])}
     <h3>Timer</h3>${rad('timer', [['down', 'Timer mundur', 'Waktu habis, jawaban langsung dikumpulkan'], ['none', 'Tanpa timer mundur', 'Lama pengerjaan tetap dicatat']])}
     ${W.timer === 'down' ? rad('basis', [['resmi', 'Rata-rata ujian', '100 menit untuk 110 soal'], ['strategi', 'Target strategi', 'TWK 40, TIU 85, TKP 40 detik']]) + `<label class="f"><span>Ubah total waktu dalam menit (boleh kosong)</span><input id="min" type="number" min="1" max="300" value="${esc(W.min)}" style="max-width:180px"></label>` : ''}
@@ -99,7 +100,7 @@ function wizard() {
   }
   shell(head('Latihan', 'Mau latihan apa hari ini?') + b, 'latihan');
   $$('[data-sub]').forEach(x => x.onclick = () => { W.sub = x.dataset.sub; W.topics = []; W.step = 2; wizard(); });
-  if ($('#sim')) $('#sim').onclick = () => confirmBox('Mulai simulasi?', 'Waktu 100 menit langsung berjalan.', 'Mulai', () => startSession(simulationQuestions(db.questions), { kind: 'Simulasi', countdown: true, limit: 6000 }));
+  if ($('#sim')) $('#sim').onclick = () => confirmBox('Mulai simulasi?', 'Waktu 100 menit langsung berjalan.', 'Mulai', () => startSession(simulationQuestions(db.questions.filter(inUse)), { kind: 'Simulasi', countdown: true, limit: 6000 }));
   if ($('#back')) $('#back').onclick = () => { W.step--; wizard(); };
   if (W.step === 2) {
     $$('main input[type=checkbox]').forEach(c => c.onchange = () => { W.topics = $$('main input:checked').map(x => x.value); $('#next').disabled = !W.topics.length; });

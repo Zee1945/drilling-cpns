@@ -25,7 +25,7 @@ class Simulation
     /** @return array{ready: bool, subjects: list<array{code: string, need: int, have: int}>, short: list<string>} */
     public static function status(): array
     {
-        $have = Question::where('is_active', true)->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->pluck('n', 'topic_id');
+        $have = Question::where('is_active', true)->inDate()->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->pluck('n', 'topic_id');
         $subjects = [];
         $short = [];
         foreach (Subject::with('topics')->orderBy('position')->get() as $s) {
@@ -50,7 +50,7 @@ class Simulation
     {
         $all = collect();
         foreach (Subject::with('topics')->orderBy('position')->get() as $s) {
-            $ids = Question::where('is_active', true)->whereIn('topic_id', $s->topics->pluck('id'))->get(['id', 'topic_id'])->shuffle();
+            $ids = Question::where('is_active', true)->inDate()->whereIn('topic_id', $s->topics->pluck('id'))->get(['id', 'topic_id'])->shuffle();
             $chosen = collect(self::plan($s))->flatMap(fn ($n, $topicId) => $ids->where('topic_id', $topicId)->take($n)->pluck('id'));
             $chosen = $chosen->concat($ids->pluck('id')->diff($chosen)->take($s->question_count - $chosen->count()));
             if ($chosen->count() < $s->question_count) {

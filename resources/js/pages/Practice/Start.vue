@@ -6,7 +6,7 @@ import ReviewCard, { type Review } from '@/lib/ReviewCard.vue';
 import Unfinished from '@/lib/Unfinished.vue';
 import { duration } from '@/lib/practice';
 
-interface Subject { code: string; name: string; target_seconds: number; topics: { slug: string; group: string | null; name: string }[] }
+interface Subject { code: string; name: string; target_seconds: number; dates: string; topics: { slug: string; group: string | null; name: string }[] }
 
 const props = defineProps<{
     unfinished: { id: number; title: string; total: number; answered: number; seconds_left: number | null }[];
@@ -65,7 +65,7 @@ function pickSubject(code: string) {
 const start = () => form.transform((d) => ({ ...d, count: ready.value, minutes: d.timer === 'mundur' ? d.minutes || null : null })).post('/latihan', { preserveScroll: true });
 
 const choices = {
-    source: [['acak', 'Acak', ''], ['baru', 'Belum pernah dikerjakan', ''], ['masih', 'Masih salah', 'Dilihat dari jawaban terakhirmu'], ['salah', 'Pernah salah', 'Termasuk TKP dengan skor di bawah 5'], ['tanda', 'Ditandai', '']],
+    source: [['acak', 'Acak', ''], ['baru', 'Belum pernah dikerjakan', ''], ['masih', 'Masih salah', 'Dilihat dari jawaban terakhirmu. Tidak dibatasi tanggal'], ['salah', 'Pernah salah', 'Termasuk TKP dengan skor di bawah 5. Tidak dibatasi tanggal'], ['tanda', 'Ditandai', 'Tidak dibatasi tanggal']],
     difficulty: [['campur', 'Campur', ''], ['mudah', 'Mudah', ''], ['sedang', 'Sedang', ''], ['sulit', 'Sulit', '']],
     timer: [['mundur', 'Timer mundur', 'Waktu habis, jawaban langsung dikumpulkan'], ['tanpa', 'Tanpa timer mundur', 'Lama pengerjaan tetap dicatat']],
     feedback: [['akhir', 'Di akhir', ''], ['langsung', 'Setelah tiap soal', 'Jawaban terkunci setelah pembahasan dibuka']],
@@ -87,6 +87,7 @@ const sections = [['source', 'Sumber soal'], ['difficulty', 'Kesulitan'], ['time
                     <span class="block text-xl font-bold">{{ s.code }}</span>
                     <span class="block">{{ s.name }}</span>
                     <span class="mt-2 block text-sm text-muted">{{ s.topics.length }} sub-materi · {{ total(s.topics.map((t) => t.slug)) }} soal</span>
+                    <span class="block text-sm text-muted">{{ s.dates }}</span>
                 </button>
             </div>
             <section class="card mt-4 flex flex-wrap items-center gap-4">

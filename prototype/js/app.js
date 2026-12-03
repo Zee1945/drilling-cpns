@@ -12,4 +12,4 @@ function route() {
 }
 addEventListener('hashchange', route);
 addEventListener('pagehide', () => { if (X) { tickExam(); save(); } });
-load(); route();
+load(); prepareDates(); route();

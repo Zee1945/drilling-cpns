@@ -18,7 +18,7 @@ class SimulationController extends Controller
 {
     public function edit(): Response
     {
-        $have = Question::where('is_active', true)->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->pluck('n', 'topic_id');
+        $have = Question::where('is_active', true)->inDate()->selectRaw('topic_id, count(*) as n')->groupBy('topic_id')->pluck('n', 'topic_id');
 
         return Inertia::render('Admin/Simulation', [
             'subjects' => Subject::with('topics')->orderBy('position')->get()->map(function (Subject $s) use ($have) {

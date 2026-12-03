@@ -7,17 +7,17 @@ import RichText from '@/lib/RichText.vue';
 
 interface Subject { code: string; name: string; topics: { slug: string; name: string }[] }
 interface Saved {
-    id: number; code: string; topic: string; difficulty: string; body: string; explanation: string; source: string;
+    id: number; code: string; topic: string; difficulty: string; date: string; body: string; explanation: string; source: string;
     options: Record<string, { body: string; score: number }>;
     images: Record<string, { url: string; description: string }>;
 }
 
-const props = defineProps<{ subjects: Subject[]; question: Saved | null }>();
+const props = defineProps<{ subjects: Subject[]; question: Saved | null; today: string }>();
 const labels = ['a', 'b', 'c', 'd', 'e'];
 const old = props.question;
 
 const form = useForm({
-    code: old?.code ?? '', topic: old?.topic ?? props.subjects[0].topics[0].slug, difficulty: old?.difficulty ?? 'sedang',
+    code: old?.code ?? '', topic: old?.topic ?? props.subjects[0].topics[0].slug, difficulty: old?.difficulty ?? 'sedang', date: old?.date ?? props.today,
     body: old?.body ?? '', explanation: old?.explanation ?? '', source: old?.source ?? '',
     key: labels.find((l) => old?.options[l]?.score === 5) ?? '',
 });
@@ -45,6 +45,7 @@ function save() {
                 <label class="mb-4 block"><span class="mb-1 block font-medium">Kode unik</span><input v-model="form.code" class="field" /></label>
                 <label class="mb-4 block"><span class="mb-1 block font-medium">Sub-materi</span><select v-model="form.topic" class="field"><optgroup v-for="s in subjects" :key="s.code" :label="s.code"><option v-for="t in s.topics" :key="t.slug" :value="t.slug">{{ t.name }}</option></optgroup></select></label>
                 <label class="mb-4 block"><span class="mb-1 block font-medium">Kesulitan</span><select v-model="form.difficulty" class="field"><option v-for="d in ['mudah', 'sedang', 'sulit']" :key="d">{{ d }}</option></select></label>
+                <label class="mb-4 block"><span class="mb-1 block font-medium">Tanggal soal</span><input v-model="form.date" type="date" required class="field" /></label>
                 <label class="mb-4 block"><span class="mb-1 block font-medium">Soal</span><textarea v-model="form.body" rows="4" class="field" /><span class="text-sm text-muted">Rumus: \(\frac{1}{2}\)</span></label>
                 <ImageField v-model="images.soal" label="Gambar soal (boleh kosong)" :error="errors.image_soal" />
 
