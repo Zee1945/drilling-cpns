@@ -32,6 +32,8 @@ npm run check
 
 Paket soal ada di `database/soal`. Jalankan `php artisan soal:seed` untuk memasukkan paket baru.
 
+Untuk menghapus semua soal lalu memasukkan ulang semua paket, jalankan `php artisan soal:fresh`. Soal dari form dan Excel ikut terhapus. Jika sudah ada riwayat latihan, perintah berhenti; tambahkan `--hapus-riwayat` untuk ikut menghapus riwayat semua pengguna. Pakai `--force` agar tidak ditanya.
+
 Pengujian mengosongkan database `drilling_cpns_test`, bukan database utama.
 
 ## Lupa password lewat email
