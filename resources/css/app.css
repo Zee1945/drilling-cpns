@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: 'Fira Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-page: var(--page);
+    --color-card: var(--card);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-brand: var(--brand);
+    --color-on-brand: var(--on-brand);
+    --color-soft: var(--soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-bad: var(--bad);
+    --color-bad-soft: var(--bad-soft);
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-twk: var(--twk);
+    --color-tiu: var(--tiu);
+    --color-tkp: var(--tkp);
+}
+
+:root {
+    color-scheme: light;
+    --page: #f4f7f7; --card: #fff; --ink: #12302f; --muted: #4b6163; --line: #cfdcdc;
+    --brand: #0f766e; --on-brand: #fff; --soft: #dff3f0;
+    --warn: #92400e; --warn-soft: #fef3c7; --bad: #b91c1c; --bad-soft: #fee2e2; --ok: #166534; --ok-soft: #dcfce7;
+    --twk: #0f766e; --tiu: #b45309; --tkp: #4f46e5;
+}
+
+.dark {
+    color-scheme: dark;
+    --page: #0c1717; --card: #142423; --ink: #e4f1ef; --muted: #a5bcba; --line: #36504e;
+    --brand: #2dd4bf; --on-brand: #062220; --soft: #173d3a;
+    --warn: #fbbf24; --warn-soft: #3b2c0a; --bad: #fca5a5; --bad-soft: #431a1a; --ok: #86efac; --ok-soft: #12351f;
+    --twk: #2dd4bf; --tiu: #fbbf24; --tkp: #a5b4fc;
+}
+
+@layer base {
+    body { @apply bg-page font-sans text-ink antialiased; }
+    h1 { @apply text-2xl font-bold text-balance; }
+    h2 { @apply text-lg font-semibold; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+    button:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+    .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line bg-card px-4 py-2 font-medium transition-colors hover:border-brand hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50; }
+    .btn-brand { @apply border-brand bg-brand text-on-brand hover:bg-brand hover:opacity-90; }
+    .card { @apply min-w-0 rounded-xl border border-line bg-card p-5; }
+    .field { @apply min-h-11 w-full rounded-lg border border-muted bg-card px-3 py-2; }
+    .tag { @apply inline-block rounded-full px-2.5 py-0.5 text-sm whitespace-nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}

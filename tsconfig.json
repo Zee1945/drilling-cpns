@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "target": "ES2023",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "isolatedModules": true,
+        "types": ["vite/client", "node"],
+        "paths": { "@/*": ["./resources/js/*"] }
+    },
+    "include": ["resources/js/**/*.ts", "resources/js/**/*.vue"]
+}

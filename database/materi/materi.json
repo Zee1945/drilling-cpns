@@ -1,0 +1,442 @@
+{
+  "nasionalisme": {
+    "summary": "Cinta tanah air, menghargai keberagaman, dan menjaga persatuan bangsa.",
+    "points": [
+      "Mengutamakan kepentingan bangsa",
+      "Menghargai suku, agama, dan budaya lain",
+      "Terbuka pada dunia tanpa kehilangan jati diri"
+    ],
+    "steps": [
+      "Cari nilai yang diuji",
+      "Coret pilihan yang hanya menguntungkan satu kelompok",
+      "Pilih tindakan yang menjaga persatuan"
+    ],
+    "keywords": [
+      "persatuan",
+      "kepentingan bersama",
+      "keberagaman",
+      "identitas nasional"
+    ],
+    "trap": "Menghargai budaya lain tidak berarti meninggalkan budaya sendiri.",
+    "trick": "Dahulukan kepentingan bangsa, lalu kelompok, lalu pribadi."
+  },
+  "integritas": {
+    "summary": "Pikiran, ucapan, dan tindakan selaras dengan kejujuran dan tanggung jawab.",
+    "points": [
+      "Jujur walaupun tidak diawasi",
+      "Ucapan sama dengan tindakan",
+      "Berani menolak dan melaporkan kecurangan"
+    ],
+    "steps": [
+      "Kenali pelanggaran atau godaannya",
+      "Cari tindakan yang jujur",
+      "Periksa apakah tindakannya juga bertanggung jawab"
+    ],
+    "keywords": [
+      "jujur",
+      "konsisten",
+      "tanggung jawab",
+      "konflik kepentingan"
+    ],
+    "trap": "Diam saat melihat kecurangan terlihat aman, tetapi bukan integritas.",
+    "trick": "Tanya: apakah tindakan ini tetap benar saat tidak ada yang melihat?"
+  },
+  "bela-negara": {
+    "summary": "Kesediaan menjaga negara sesuai peran masing-masing. Bentuknya tidak hanya militer.",
+    "points": [
+      "Dilakukan sesuai profesi dan kemampuan",
+      "Taat pada hukum",
+      "Melindungi persatuan dari ancaman"
+    ],
+    "steps": [
+      "Kenali nilai bela negara",
+      "Sesuaikan dengan peran tokoh",
+      "Pilih tindakan yang nyata dan sah"
+    ],
+    "keywords": [
+      "cinta tanah air",
+      "sadar bernegara",
+      "setia pada Pancasila",
+      "rela berkorban"
+    ],
+    "trap": "Jangan memilih tindakan yang melanggar hukum walaupun niatnya baik.",
+    "trick": "Tindakan nyata sesuai profesi biasanya lebih kuat daripada slogan."
+  },
+  "empat-konsensus": {
+    "summary": "Pancasila, UUD NRI 1945, NKRI, dan Bhinneka Tunggal Ika.",
+    "points": [
+      "Pancasila: dasar dan ideologi negara",
+      "UUD NRI 1945: hukum dasar tertulis",
+      "NKRI: bentuk negara",
+      "Bhinneka Tunggal Ika: semboyan negara"
+    ],
+    "steps": [
+      "Tentukan konsensus yang dibahas",
+      "Ingat fungsinya",
+      "Cocokkan dengan kasus"
+    ],
+    "keywords": [
+      "dasar negara",
+      "hukum dasar",
+      "bentuk negara",
+      "semboyan"
+    ],
+    "trap": "Dasar negara adalah Pancasila. UUD 1945 adalah hukum dasar tertulis.",
+    "trick": "Hafalkan pasangan: Pancasila-dasar, UUD-hukum, NKRI-bentuk, Bhinneka-semboyan."
+  },
+  "bahasa-indonesia": {
+    "summary": "Memahami bacaan serta memakai kata dan kalimat dengan baik dan benar.",
+    "points": [
+      "Memahami isi dan simpulan bacaan",
+      "Memakai ejaan dan kata baku",
+      "Menyusun kalimat yang singkat dan jelas"
+    ],
+    "steps": [
+      "Baca pertanyaan dulu",
+      "Cari kalimat penting",
+      "Periksa ejaan dan makna"
+    ],
+    "keywords": [
+      "ide pokok",
+      "simpulan",
+      "kata baku",
+      "kalimat efektif"
+    ],
+    "trap": "Pilihan bisa benar menurut pengetahuan umum, tetapi tidak ada di bacaan.",
+    "trick": "Untuk ide pokok, cek kalimat pertama dan terakhir."
+  },
+  "silogisme": {
+    "summary": "Menarik kesimpulan yang pasti benar dari beberapa pernyataan.",
+    "points": [
+      "Semua A adalah B + sebagian C adalah A = sebagian C adalah B",
+      "Jika P maka Q + P = Q",
+      "Jika P maka Q + bukan Q = bukan P"
+    ],
+    "steps": [
+      "Tulis pernyataan dengan simbol",
+      "Hubungkan bagian yang sama",
+      "Ambil kesimpulan yang pasti"
+    ],
+    "keywords": [
+      "semua",
+      "sebagian",
+      "jika-maka",
+      "tidak"
+    ],
+    "trap": "“Semua A adalah B” tidak berarti “semua B adalah A”.",
+    "trick": "Semua + sebagian menghasilkan sebagian. Jika P maka Q; bukan Q, maka bukan P."
+  },
+  "penalaran-induktif": {
+    "summary": "Mencari kesimpulan yang paling mungkin dari beberapa fakta.",
+    "points": [
+      "Bergerak dari contoh menuju pola umum",
+      "Kesimpulan bersifat mungkin, bukan pasti",
+      "Data yang lebih banyak membuat kesimpulan lebih kuat"
+    ],
+    "steps": [
+      "Kumpulkan pola yang sama",
+      "Batasi kesimpulan pada data",
+      "Pilih yang paling didukung"
+    ],
+    "keywords": [
+      "cenderung",
+      "kemungkinan",
+      "pola",
+      "umumnya"
+    ],
+    "trap": "Hindari kata selalu atau pasti jika datanya terbatas.",
+    "trick": "Pilihan yang hati-hati biasanya lebih tepat."
+  },
+  "analitis": {
+    "summary": "Menyusun posisi atau jadwal berdasarkan beberapa syarat.",
+    "points": [
+      "Syarat pasti diisi lebih dulu",
+      "Syarat berpasangan digabung menjadi satu blok",
+      "Kemungkinan yang melanggar syarat dicoret"
+    ],
+    "steps": [
+      "Buat kotak urutan",
+      "Isi syarat yang pasti",
+      "Gabungkan syarat yang berpasangan"
+    ],
+    "keywords": [
+      "tepat setelah",
+      "sebelum",
+      "antara",
+      "terakhir"
+    ],
+    "trap": "“Setelah” tidak selalu berarti “tepat setelah”.",
+    "trick": "Mulai dari syarat yang paling mengikat."
+  },
+  "berhitung": {
+    "summary": "Operasi bilangan, pecahan, persen, dan desimal.",
+    "points": [
+      "Kali dan bagi dikerjakan sebelum tambah dan kurang",
+      "Persen dapat diubah menjadi pecahan",
+      "Bilangan dibulatkan dulu untuk memperkirakan jawaban"
+    ],
+    "steps": [
+      "Ubah ke bentuk termudah",
+      "Kerjakan kali dan bagi dulu",
+      "Periksa perkiraan hasil"
+    ],
+    "keywords": [
+      "persen",
+      "pecahan",
+      "desimal",
+      "urutan operasi"
+    ],
+    "trap": "Jangan menjumlahkan sebelum mengali atau membagi.",
+    "trick": "Hafalkan 0,125 = 1/8; 0,375 = 3/8; 0,625 = 5/8."
+  },
+  "deret-angka": {
+    "summary": "Mencari pola untuk menentukan angka berikutnya.",
+    "points": [
+      "Pola tambah atau kurang",
+      "Pola kali atau bagi",
+      "Pola bertingkat",
+      "Pola selang-seling"
+    ],
+    "steps": [
+      "Hitung selisih",
+      "Jika belum terlihat, cek perkalian",
+      "Cek pola selang-seling"
+    ],
+    "keywords": [
+      "selisih",
+      "rasio",
+      "loncat",
+      "kuadrat"
+    ],
+    "trap": "Satu deret bisa berisi dua pola yang berselang-seling.",
+    "trick": "Selisih yang membesar dua kali lipat berarti ada perkalian 2."
+  },
+  "perbandingan-kuantitatif": {
+    "summary": "Membandingkan dua nilai atau lebih.",
+    "points": [
+      "Hitung kedua nilai dengan cara yang sama",
+      "Samakan satuan sebelum membandingkan",
+      "Uji angka positif, negatif, dan nol jika ada variabel"
+    ],
+    "steps": [
+      "Hitung x",
+      "Hitung y",
+      "Bandingkan"
+    ],
+    "keywords": [
+      "lebih besar",
+      "sama",
+      "tidak dapat ditentukan"
+    ],
+    "trap": "Nilai variabel yang tidak diketahui bisa positif atau negatif.",
+    "trick": "a% dari b selalu sama dengan b% dari a."
+  },
+  "soal-cerita": {
+    "summary": "Mengubah cerita menjadi hitungan.",
+    "points": [
+      "Kecepatan = jarak : waktu",
+      "Rata-rata = jumlah nilai : banyak data",
+      "Harga setelah diskon = harga × (100% − diskon)"
+    ],
+    "steps": [
+      "Tulis yang diketahui",
+      "Tulis yang ditanya",
+      "Buat persamaan"
+    ],
+    "keywords": [
+      "kecepatan",
+      "diskon",
+      "rata-rata",
+      "pekerja"
+    ],
+    "trap": "Diskon 20% lalu 10% tidak sama dengan diskon 30%.",
+    "trick": "Pekerja × hari bernilai tetap jika pekerjaannya sama."
+  },
+  "serial": {
+    "summary": "Mencari gambar berikutnya dari perubahan yang berurutan.",
+    "points": [
+      "Perubahan arah",
+      "Perubahan jumlah",
+      "Perubahan ukuran atau posisi",
+      "Perubahan warna atau isi"
+    ],
+    "steps": [
+      "Amati satu unsur",
+      "Catat perubahannya",
+      "Lanjutkan pola"
+    ],
+    "keywords": [
+      "putar",
+      "geser",
+      "tambah",
+      "berkurang"
+    ],
+    "trap": "Bentuk yang mirip bisa berbeda arah.",
+    "trick": "Cek arah, jumlah, ukuran, lalu warna."
+  },
+  "analogi": {
+    "summary": "Menemukan hubungan dua gambar lalu menerapkannya pada gambar lain.",
+    "points": [
+      "Temukan perubahan gambar 1 ke gambar 2",
+      "Terapkan perubahan yang sama pada gambar 3",
+      "Unsur yang tidak berubah harus tetap sama"
+    ],
+    "steps": [
+      "Bandingkan gambar 1 dan 2",
+      "Sebutkan perubahannya",
+      "Terapkan ke gambar 3"
+    ],
+    "keywords": [
+      "A banding B seperti C banding D"
+    ],
+    "trap": "Perubahan bisa lebih dari satu.",
+    "trick": "Ucapkan hubungan dengan satu kalimat pendek."
+  },
+  "penalaran-matriks": {
+    "summary": "Mencari gambar yang hilang dari susunan baris dan kolom.",
+    "points": [
+      "Pola bisa berjalan per baris",
+      "Pola bisa berjalan per kolom",
+      "Jawaban harus cocok untuk keduanya"
+    ],
+    "steps": [
+      "Cek pola baris",
+      "Cek pola kolom",
+      "Pilih yang cocok dengan keduanya"
+    ],
+    "keywords": [
+      "baris",
+      "kolom",
+      "jumlah",
+      "rotasi"
+    ],
+    "trap": "Jangan berhenti setelah satu baris cocok.",
+    "trick": "Hitung unsur dulu sebelum melihat bentuk."
+  },
+  "pelayanan-publik": {
+    "summary": "Melayani dengan ramah, cepat, adil, dan terus memperbaiki mutu.",
+    "points": [
+      "Ramah dan tidak membeda-bedakan",
+      "Cepat memberi solusi sesuai aturan",
+      "Memperbaiki layanan secara terus-menerus"
+    ],
+    "steps": [
+      "Kenali kebutuhan warga",
+      "Pilih tindakan yang membantu langsung",
+      "Tetap ikuti aturan"
+    ],
+    "keywords": [
+      "ramah",
+      "cepat",
+      "adil",
+      "solusi"
+    ],
+    "trap": "Melanggar prosedur demi cepat bukan pelayanan terbaik.",
+    "trick": "Pilih tindakan aktif yang menyelesaikan masalah."
+  },
+  "jejaring-kerja": {
+    "summary": "Membangun dan menjaga kerja sama untuk mencapai tujuan.",
+    "points": [
+      "Berkomunikasi lebih dulu",
+      "Berbagi peran dan informasi",
+      "Mencari hasil yang membantu semua pihak"
+    ],
+    "steps": [
+      "Kenali tujuan bersama",
+      "Ajak pihak terkait",
+      "Pilih komunikasi yang saling menguntungkan"
+    ],
+    "keywords": [
+      "kolaborasi",
+      "koordinasi",
+      "peran",
+      "tujuan"
+    ],
+    "trap": "Mengambil alih semua tugas bukan kerja sama.",
+    "trick": "Cari pilihan yang membuat semua pihak berperan."
+  },
+  "sosial-budaya": {
+    "summary": "Menghargai perbedaan dan menjaga hubungan yang harmonis.",
+    "points": [
+      "Menghormati perbedaan",
+      "Mau belajar kebiasaan setempat",
+      "Melibatkan semua orang secara setara"
+    ],
+    "steps": [
+      "Pahami perbedaan",
+      "Hormati tanpa menghakimi",
+      "Cari cara agar semua terlibat"
+    ],
+    "keywords": [
+      "toleransi",
+      "adaptasi",
+      "setara",
+      "harmonis"
+    ],
+    "trap": "Menghindar bukan bentuk toleransi yang aktif.",
+    "trick": "Pilih tindakan yang belajar dan merangkul."
+  },
+  "adaptasi-tik": {
+    "summary": "Mau belajar teknologi dan memakainya secara bijak.",
+    "points": [
+      "Terbuka pada alat baru",
+      "Menjaga keamanan data",
+      "Membantu rekan ikut beradaptasi"
+    ],
+    "steps": [
+      "Terima perubahan",
+      "Pelajari alatnya",
+      "Gunakan dengan aman dan bantu rekan"
+    ],
+    "keywords": [
+      "digital",
+      "belajar",
+      "keamanan data",
+      "efisien"
+    ],
+    "trap": "Cepat memakai alat baru tanpa cek keamanan bisa berbahaya.",
+    "trick": "Pilih yang belajar sendiri lalu berbagi."
+  },
+  "profesionalisme": {
+    "summary": "Bekerja ahli, bertanggung jawab, dan berkomitmen.",
+    "points": [
+      "Menyelesaikan tugas dengan mutu baik",
+      "Mengakui dan memperbaiki kesalahan",
+      "Mendahulukan tugas yang paling berdampak"
+    ],
+    "steps": [
+      "Tentukan tugas utama",
+      "Akui masalah",
+      "Pilih solusi yang tuntas"
+    ],
+    "keywords": [
+      "akuntabel",
+      "prioritas",
+      "mutu",
+      "komitmen"
+    ],
+    "trap": "Menunda dengan alasan sopan tetap menunda.",
+    "trick": "Pilih yang bertanggung jawab dan mencegah masalah berulang."
+  },
+  "anti-radikalisme": {
+    "summary": "Menolak kekerasan dan pemaksaan serta menghargai perbedaan.",
+    "points": [
+      "Menolak kekerasan dan pemaksaan",
+      "Memeriksa informasi sebelum percaya",
+      "Berdialog dan melapor lewat jalur resmi"
+    ],
+    "steps": [
+      "Kenali tanda bahaya",
+      "Jangan ikut menyebarkan",
+      "Cek fakta dan lapor lewat jalur benar"
+    ],
+    "keywords": [
+      "toleran",
+      "verifikasi",
+      "dialog",
+      "lapor"
+    ],
+    "trap": "Menghadapi dengan emosi bisa memperburuk keadaan.",
+    "trick": "Pilih yang tenang, berdasar fakta, dan sesuai prosedur."
+  }
+}
