@@ -2,9 +2,11 @@
 
 use App\Models\ImportLog;
 use App\Models\Media;
+use App\Models\PracticeSession;
 use App\Models\Question;
 use App\Models\QuestionSeedBatch;
 use App\Models\User;
+use App\Practice\SessionStarter;
 use App\Questions\QuestionDraft;
 use App\Questions\QuestionImporter;
 use Database\Seeders\KisiKisiSeeder;
@@ -289,5 +291,41 @@ describe('seeder', function () {
         file_put_contents(config('cpns.seed_path').'/01_a/soal.json', '{rusak');
         $this->artisan('soal:seed')->assertFailed();
         expect(Question::count())->toBe(0);
+    });
+
+    test('soal:fresh mengganti semua soal dan gambar, akun tetap ada', function () {
+        batch('01_a', [row(['gambar_soal' => 's.png', 'deskripsi_soal' => 'Deret'])], ['s.png']);
+        $this->artisan('soal:seed');
+        app(QuestionImporter::class)->save([QuestionDraft::fromRow(row(['kode' => 'FORM-1']), fn () => null)]);
+        $old = Media::sole()->path;
+        batch('01_a', [row(['soal' => 'baru', 'gambar_soal' => 's.png', 'deskripsi_soal' => 'Deret'])], ['s.png']);
+        $this->artisan('soal:fresh')->expectsConfirmation('Data tidak bisa dikembalikan. Lanjutkan?', 'no')->assertFailed();
+        expect(Question::count())->toBe(2);
+        $this->artisan('soal:fresh', ['--force' => true])->assertSuccessful();
+        expect(Question::sole()->body)->toBe('baru')->and(User::count())->toBe(1)->and(Storage::disk('local')->files('questions'))->toBe([Media::sole()->path]);
+        Storage::disk('local')->assertMissing($old);
+    });
+
+    test('soal:fresh menolak jika ada riwayat, kecuali diminta ikut dihapus', function () {
+        batch('01_a', [row()]);
+        $this->artisan('soal:seed');
+        SessionStarter::start($this->admin, Question::pluck('id'), ['title' => 'Uji', 'feedback' => 'akhir'], null);
+        $this->artisan('soal:fresh', ['--force' => true])->expectsOutputToContain('Ada 1 riwayat')->assertFailed();
+        expect(PracticeSession::count())->toBe(1);
+        $this->artisan('soal:fresh', ['--force' => true, '--hapus-riwayat' => true])->assertSuccessful();
+        expect(PracticeSession::count())->toBe(0)->and(Question::count())->toBe(1);
+    });
+
+    test('soal:fresh mengembalikan semuanya jika paket gagal atau tidak ada', function () {
+        batch('01_a', [row(['gambar_soal' => 's.png', 'deskripsi_soal' => 'Deret'])], ['s.png']);
+        $this->artisan('soal:seed');
+        $id = Question::sole()->id;
+        $files = Storage::disk('local')->files('questions');
+        batch('02_b', [row(['kode' => 'R-2', 'kunci' => ''])]);
+        $this->artisan('soal:fresh', ['--force' => true])->assertFailed();
+        expect(Question::sole()->id)->toBe($id)->and(QuestionSeedBatch::count())->toBe(1)->and(Storage::disk('local')->files('questions'))->toBe($files);
+        config(['cpns.seed_path' => sys_get_temp_dir().'/kosong-'.uniqid()]);
+        $this->artisan('soal:fresh', ['--force' => true])->assertFailed();
+        expect(Question::count())->toBe(1);
     });
 });
